@@ -1,4 +1,7 @@
 
+using Microsoft.EntityFrameworkCore;
+using BookLoanAPI.Data;
+
 namespace BookLoanAPI
 {
     public class Program
@@ -8,6 +11,8 @@ namespace BookLoanAPI
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddDbContext<BookLoanContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -16,6 +21,13 @@ namespace BookLoanAPI
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<BookLoanContext>();
+                db.Database.EnsureDeleted(); 
+                db.Database.EnsureCreated();
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

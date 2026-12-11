@@ -8,7 +8,7 @@ namespace BookLoanAPI.Models
         [MaxLength(50)] 
         public string Title { get; set; } = null!;
         [MaxLength(50)] 
-        public string ISBN { get; set; } = null!;
+        public string Isbn { get; set; } = null!;
         public decimal? Rating { get; set; }
         public int ReleaseYear { get; set; }
         public ICollection<Copy> Copies { get; set; } = new List<Copy>();

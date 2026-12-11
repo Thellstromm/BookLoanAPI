@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata;
+﻿
 using System.ComponentModel.DataAnnotations;
 
 namespace BookLoanAPI.Models

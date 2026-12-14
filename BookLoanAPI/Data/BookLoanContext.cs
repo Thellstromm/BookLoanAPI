@@ -35,6 +35,10 @@ namespace BookLoanAPI.Data
             modelBuilder.Entity<Member>()
                 .HasIndex(m => m.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<Book>()
+                .Property(b => b.Rating)
+                .HasPrecision(3, 1);
         }
 
     }

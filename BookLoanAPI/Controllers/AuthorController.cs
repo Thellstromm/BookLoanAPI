@@ -20,7 +20,9 @@ namespace BookLoanAPI.Controllers
         [HttpGet]
         public async Task<ActionResult<List<AuthorDto>>> GetAll()
         {
-            var author = await _db.Author.Select(a => new AuthorDto { Id = a.AuthorId, Name = a.Name }).ToListAsync();
+            var author = await _db.Author
+                .Select(a => new AuthorDto { Id = a.AuthorId, Name = a.Name })
+                .ToListAsync();
 
             return Ok(author);
         }
@@ -28,7 +30,10 @@ namespace BookLoanAPI.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<AuthorDto>> GetById(int id)
         {
-            var author = await _db.Author.Where(a => id == a.AuthorId).Select(a => new AuthorDto { Id = a.AuthorId, Name = a.Name }).FirstOrDefaultAsync();
+            var author = await _db.Author
+                .Where(a => id == a.AuthorId)
+                .Select(a => new AuthorDto { Id = a.AuthorId, Name = a.Name })
+                .FirstOrDefaultAsync();
 
             if (author == null)
             {
@@ -55,7 +60,8 @@ namespace BookLoanAPI.Controllers
         [HttpDelete]
         public async Task<IActionResult> DeleteAuthor(int id)
         {
-            var author = await _db.Author.FindAsync(id);
+            var author = await _db.Author
+                .FindAsync(id);
 
             if (author == null)
             {
@@ -71,7 +77,8 @@ namespace BookLoanAPI.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutAuthor(int id, UpdateAuthor dto)
         {
-            var author = await _db.Author.FindAsync(id);
+            var author = await _db.Author
+                .FindAsync(id);
 
             if (author == null)
             {

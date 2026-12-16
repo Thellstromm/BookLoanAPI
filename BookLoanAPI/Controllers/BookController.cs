@@ -3,10 +3,12 @@ using BookLoanAPI.Dtos;
 using BookLoanAPI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Net;
+
 
 namespace BookLoanAPI.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
     public class BookController : ControllerBase
     {
         private readonly BookLoanContext _db;
@@ -102,7 +104,7 @@ namespace BookLoanAPI.Controllers
             return CreatedAtAction(nameof(GetById), new { id = book.BookId }, result);
         }
 
-        [HttpDelete]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBook(int id)
         {
             var book = await _db.Book.FindAsync(id);
@@ -121,7 +123,16 @@ namespace BookLoanAPI.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutBook(int id, UpdateBook dto)
         {
-            if (await _db.Book.AnyAsync(b => b.Isbn == dto.Isbn))
+            var book = await _db.Book
+                .Include(b => b.BookAuthors)
+                .FirstOrDefaultAsync(b => b.BookId == id);
+
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            if (await _db.Book.AnyAsync(b => b.Isbn == dto.Isbn && b.BookId != id))
             {
                 return Conflict("A book with this ISBN already exists.");
             }
@@ -134,18 +145,17 @@ namespace BookLoanAPI.Controllers
                 return BadRequest("One or more authors do not exist.");
             }
 
-            var book = new Book
-            {
-                Title = dto.Title,
-                Isbn = dto.Isbn,
-                Rating = dto.Rating,
-                ReleaseYear = dto.ReleaseYear,
-                BookAuthors = authorIds
-                    .Select(id => new BookAuthor { AuthorId = id })
-                    .ToList()
-            };
+            book.Title = dto.Title;
+            book.Isbn = dto.Isbn;
+            book.Rating = dto.Rating;
+            book.ReleaseYear = dto.ReleaseYear;
 
-            _db.Book.Add(book);
+            book.BookAuthors.Clear();
+            foreach (var authorId in authorIds)
+            {
+                book.BookAuthors.Add(new BookAuthor { AuthorId = authorId });
+            }
+
             await _db.SaveChangesAsync();
 
             return NoContent();
